@@ -26,21 +26,26 @@ jobs:
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Cari folder aplikasi (otomatis)
+      - name: Cari folder aplikasi (otomatis, pilih versi terbaru)
         run: |
-          CFG=$(find . -name capacitor.config.json -not -path '*/node_modules/*' -not -path '*/android/*' | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-)
-          if [ -z "$CFG" ]; then
-            echo "GAGAL: file capacitor.config.json tidak ditemukan di repo. Isi repo:"
+          BEST=""; BESTN=-1
+          while IFS= read -r CFG; do
+            D=$(dirname "$CFG")
+            N=$(grep -o 'name="app-build" content="[0-9]*"' "$D/index.html" 2>/dev/null | grep -o '[0-9]*' | head -1)
+            N=${N:-0}
+            echo "Kandidat: $D  (build $N)"
+            if [ "$N" -gt "$BESTN" ]; then BEST="$D"; BESTN="$N"; fi
+          done < <(find . -name capacitor.config.json -not -path '*/node_modules/*' -not -path '*/android/*')
+          if [ -z "$BEST" ]; then
+            echo "GAGAL: capacitor.config.json tidak ditemukan. Isi repo:"
             find . -maxdepth 3 -not -path './.git/*' | head -80
             exit 1
           fi
-          APP=$(dirname "$CFG")
-          echo "Folder aplikasi: $APP"
-          ls -la "$APP"
+          echo "==> Folder aplikasi terpilih: $BEST (build $BESTN)"
           for f in package.json index.html tools/configure-android.sh; do
-            [ -f "$APP/$f" ] || { echo "GAGAL: $APP/$f tidak ada. Unggah ulang isi zip ke folder ini."; exit 1; }
+            [ -f "$BEST/$f" ] || { echo "GAGAL: $BEST/$f tidak ada."; exit 1; }
           done
-          echo "APP_DIR=$APP" >> "$GITHUB_ENV"
+          echo "APP_DIR=$BEST" >> "$GITHUB_ENV"
 
       - name: Unduh library web (agar aplikasi jalan offline)
         working-directory: ${{ env.APP_DIR }}
