@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <meta name="app-build" content="21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <meta name="theme-color" content="#022C22" />
@@ -139,6 +140,57 @@
   <div id="app-shell" class="w-full max-w-md bg-ivoryBg h-screen sm:h-[840px] sm:my-auto sm:rounded-[2.25rem] sm:shadow-2xl sm:border-[6px] sm:border-emeraldDeep/90 flex flex-col relative overflow-hidden">
 
     
+
+    <!-- Catat bacaan / atur posisi -->
+    <div id="tl-modal" class="hidden absolute inset-0 z-[70] bg-black/60 flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl p-5 max-h-[92%] overflow-y-auto">
+        <p id="tlm-title" class="text-base font-extrabold text-emeraldDeep mb-3">Catat Bacaan</p>
+        <div id="tlm-tabs" class="grid grid-cols-2 bg-slate-100 rounded-xl p-1 text-xs font-bold mb-3">
+          <button id="tlm-t-ayat" onclick="tlmMode('ayat')" class="py-2 rounded-lg">Sampai Ayat</button>
+          <button id="tlm-t-hal" onclick="tlmMode('hal')" class="py-2 rounded-lg">Sampai Halaman</button>
+        </div>
+        <div id="tlm-ayat" class="space-y-2">
+          <label id="tlm-l-s" class="block text-xs font-semibold text-slate-600">Sampai surah</label>
+          <select id="tlm-s" onchange="tlmUpdate()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+          <label id="tlm-l-a" class="block text-xs font-semibold text-slate-600">Ayat terakhir yang dibaca</label>
+          <input id="tlm-a" type="number" inputmode="numeric" min="1" oninput="tlmUpdate()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm" placeholder="mis. 142">
+        </div>
+        <div id="tlm-hal" class="hidden space-y-2">
+          <label class="block text-xs font-semibold text-slate-600">Sampai halaman (1 sampai 604)</label>
+          <input id="tlm-p" type="number" inputmode="numeric" min="1" max="604" oninput="tlmUpdate()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm" placeholder="mis. 22">
+        </div>
+        <div id="tlm-fromrow" class="mt-3 flex items-start justify-between gap-2 text-xs">
+          <p id="tlm-fromtxt" class="text-slate-600 leading-relaxed"></p>
+          <button onclick="tlmToggleFrom()" class="shrink-0 font-extrabold text-emeraldClassic">ubah</button>
+        </div>
+        <div id="tlm-from" class="hidden mt-2 space-y-2">
+          <label class="block text-xs font-semibold text-slate-600">Mulai dari surah</label>
+          <select id="tlm-fs" onchange="tlmUpdate()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+          <label class="block text-xs font-semibold text-slate-600">Ayat pertama yang dibaca</label>
+          <input id="tlm-fa" type="number" inputmode="numeric" min="1" value="1" oninput="tlmUpdate()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+        </div>
+        <p id="tlm-preview" class="mt-3 text-xs font-semibold rounded-xl px-3 py-2 bg-emeraldLight text-emeraldDeep"></p>
+        <div class="flex justify-end gap-6 pt-4 text-sm font-extrabold">
+          <button onclick="tlCloseModal()" class="text-slate-500">Batal</button>
+          <button onclick="tlmSave()" class="text-emeraldClassic">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tawaran mencatat setelah menutup pembaca -->
+    <div id="tlp-modal" class="hidden absolute inset-0 z-[70] bg-black/60 flex items-center justify-center px-6">
+      <div class="w-full max-w-xs bg-white rounded-2xl p-5 shadow-2xl">
+        <p class="text-base font-extrabold text-emeraldDeep">Catat bacaan ini?</p>
+        <p id="tlp-text" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+        <label class="block text-xs font-semibold text-slate-600 mt-3">Ayat terakhir yang Anda baca</label>
+        <input id="tlp-a" type="number" inputmode="numeric" min="1" oninput="tlpUpdate()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm mt-1">
+        <p id="tlp-pages" class="text-xs font-semibold text-emeraldClassic mt-2"></p>
+        <div class="flex justify-end gap-6 pt-4 text-sm font-extrabold">
+          <button onclick="tlpClose()" class="text-slate-500">Tidak</button>
+          <button onclick="tlpSave()" class="text-emeraldClassic">Catat</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Dialog pilihan kolom jadwal -->
     <div id="col-modal" class="hidden absolute inset-0 z-[70] bg-black/60 flex items-center justify-center px-6">
@@ -289,6 +341,15 @@
             <i data-lucide="chevron-right" class="w-5 h-5 ml-auto text-goldBright"></i>
           </button>
 
+          <button onclick="switchTab('tilawah')" class="w-full text-left rounded-2xl p-4 bg-white border border-emerald-900/10 shadow-sm flex items-center gap-3 active:scale-[0.99] transition">
+            <div class="w-11 h-11 rounded-xl bg-emeraldLight text-emeraldClassic flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-6 h-6"></i></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2"><p class="text-sm font-extrabold text-emeraldDeep">Target Tilawah</p><span id="tlh-streak" class="text-[11px] font-bold text-amber-600 whitespace-nowrap"></span></div>
+              <div class="h-2 rounded-full bg-slate-100 mt-2 overflow-hidden"><div id="tlh-bar" class="h-full bg-emeraldClassic rounded-full transition-all duration-500" style="width:0%"></div></div>
+              <p id="tlh-sub" class="text-[11px] text-slate-500 mt-1">Mulai target harian Anda</p>
+            </div>
+          </button>
+
           <!-- Quick Access Shortcuts -->
           <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-emerald-900/10 grid grid-cols-5 gap-1 text-center">
             <button onclick="switchTab('kalender')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl hover:bg-emeraldLight transition active:scale-95">
@@ -320,6 +381,8 @@
               <span class="text-[11px] font-bold text-slate-700">Kiblat</span>
             </button>
           </div>
+
+          <p class="text-center text-[10px] font-bold text-emerald-700/70 -mb-1">Versi 2.1 • build 21 • Target Tilawah</p>
 
           <!-- Prayer Times List -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/10">
@@ -430,6 +493,11 @@
                 Lanjut <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </span>
             </div>
+
+            <button onclick="switchTab('tilawah')" class="w-full mb-3 flex items-center justify-between bg-goldBright/15 border border-goldBright/40 rounded-xl px-3 py-2.5 active:scale-[0.99] transition">
+              <span class="flex items-center gap-2 text-xs font-extrabold text-goldBright"><i data-lucide="book-open" class="w-4 h-4"></i>Target Tilawah Harian</span>
+              <span id="tlq-sub" class="text-[11px] font-semibold text-emerald-100"></span>
+            </button>
 
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-emerald-200 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -704,11 +772,58 @@
           </div>
           <div id="ai-chat" class="space-y-3 min-h-[40vh]"></div>
           <div id="ai-suggest" class="flex flex-wrap gap-2"></div>
-          <div class="flex items-end gap-2 sticky bottom-20">
-            <textarea id="ai-input" rows="1" placeholder="Tulis pertanyaan seputar agama..." class="flex-1 border border-emerald-900/15 bg-white rounded-2xl px-4 py-3 text-sm shadow-sm resize-none max-h-28"></textarea>
+          <div class="flex items-end gap-2 pt-1">
+            <textarea id="ai-input" style="scroll-margin-bottom:96px" rows="1" placeholder="Tulis pertanyaan seputar agama..." class="flex-1 border border-emerald-900/15 bg-white rounded-2xl px-4 py-3 text-sm shadow-sm resize-none max-h-32" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,128)+'px'"></textarea>
             <button id="ai-send" onclick="aiSend()" class="w-11 h-11 rounded-full bg-emeraldClassic text-white flex items-center justify-center shadow active:scale-95 shrink-0"><i data-lucide="send" class="w-5 h-5"></i></button>
           </div>
           <p class="text-[10px] text-slate-400 leading-relaxed px-1">Jawaban dibuat oleh AI dan bisa keliru. Gunakan sebagai pengantar belajar, bukan fatwa. Untuk perkara penting, tanyakan langsung kepada kyai atau ustadz Anda.</p>
+        </div>
+      </section>
+
+      <section id="tab-tilawah" class="tab-panel hidden">
+        <div class="islamic-pattern text-white pt-5 pb-6 px-5 rounded-b-[2rem] shadow-md">
+          <div class="flex items-center justify-between">
+            <button onclick="switchTab('quran')" class="flex items-center gap-1 text-xs font-bold bg-emeraldDeep/60 px-3 py-1.5 rounded-xl"><i data-lucide="arrow-left" class="w-4 h-4"></i>Al-Qur'an</button>
+            <span class="text-[10px] uppercase tracking-widest text-goldBright font-bold">Target Tilawah</span>
+          </div>
+          <div class="flex items-center gap-4 mt-4">
+            <div class="relative w-32 h-32 shrink-0">
+              <svg viewBox="0 0 120 120" class="w-32 h-32 -rotate-90"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle id="tl-ring" class="text-goldBright" cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .6s"/></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center"><span id="tl-ring-main" class="text-2xl font-extrabold leading-none">0</span><span id="tl-ring-sub" class="text-[10px] text-emerald-100 mt-1">dari 20 halaman</span></div>
+            </div>
+            <div class="min-w-0"><p id="tl-headline" class="text-base font-extrabold leading-snug"></p><p id="tl-next" class="text-[11px] text-emerald-100/90 mt-1 leading-relaxed"></p></div>
+          </div>
+          <div id="tl-checks" class="grid grid-cols-5 gap-1.5 mt-4"></div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="tlOpenModal('log')" class="py-3 rounded-2xl bg-emeraldClassic text-white text-sm font-extrabold shadow active:scale-95 flex items-center justify-center gap-2"><i data-lucide="check" class="w-4 h-4"></i>Catat Bacaan</button>
+            <button onclick="tlContinueReading()" class="py-3 rounded-2xl bg-white border border-emerald-900/15 text-emeraldDeep text-sm font-extrabold active:scale-95 flex items-center justify-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i>Lanjut Baca</button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-900/10 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0"><p class="text-[11px] text-slate-500">Posisi bacaan terakhir</p><p id="tl-pos" class="text-sm font-extrabold text-emeraldDeep"></p></div>
+              <button onclick="tlOpenModal('pos')" class="shrink-0 text-[11px] font-extrabold text-emeraldClassic px-2.5 py-1.5 rounded-lg bg-emeraldLight">Atur posisi</button>
+            </div>
+            <p id="tl-acc" class="text-[10px] text-slate-400 mt-2 leading-relaxed"></p>
+          </div>
+
+          <div id="tl-stats" class="grid grid-cols-2 gap-3"></div>
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-900/10 shadow-sm">
+            <p class="text-xs font-extrabold text-emeraldDeep mb-3">7 hari terakhir</p>
+            <div id="tl-week" class="flex items-end justify-between gap-1.5 h-28"></div>
+          </div>
+
+          <div id="tl-eta" class="bg-white rounded-2xl p-4 border border-emerald-900/10 shadow-sm"></div>
+          <div id="tl-settings" class="bg-white rounded-2xl p-4 border border-emerald-900/10 shadow-sm"></div>
+          <div class="bg-white rounded-2xl p-4 border border-emerald-900/10 shadow-sm">
+            <p class="text-xs font-extrabold text-emeraldDeep mb-2">Riwayat catatan</p>
+            <div id="tl-log" class="space-y-2 text-xs text-slate-700"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed px-1 text-center">"Amal yang paling dicintai Allah adalah yang paling terus-menerus, walaupun sedikit." (HR. Bukhari dan Muslim)</p>
         </div>
       </section>
 
@@ -1189,6 +1304,7 @@ const HC = (() => {
         // ID channel baru karena suara channel Android tidak bisa diubah setelah dibuat.
         await LN.createChannel({ id: 'azan_v3', name: 'Adzan (Dzuhur, Ashar, Maghrib, Isya)', description: 'Suara adzan saat masuk waktu sholat', importance: 5, visibility: 1, vibration: true, sound: 'adzan.mp3' });
         await LN.createChannel({ id: 'azan_subuh_v3', name: 'Adzan Subuh', description: 'Suara adzan khusus Subuh', importance: 5, visibility: 1, vibration: true, sound: 'adzan_subuh.mp3' });
+        await LN.createChannel({ id: 'tilawah', name: 'Pengingat Tilawah', description: 'Pengingat target tilawah harian', importance: 4, vibration: true });
         await LN.createChannel({ id: 'notif', name: 'Pengingat Sholat (notif saja)', description: 'Pengingat ringan waktu sholat', importance: 3, vibration: false });
         const pending = await LN.getPending();
         if (pending.notifications && pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
@@ -1213,6 +1329,7 @@ const HC = (() => {
             });
           });
         }
+        tlReminders(city, now).forEach(n => list.push(n));
         if (list.length) await LN.schedule({ notifications: list });
         updateNotifBanner('granted', list.length);
       } catch (e) {
@@ -1465,6 +1582,7 @@ const HC = (() => {
       document.getElementById('last-read-title').textContent = `QS. ${latinName} • Ayat 1`;
 
       state.surahCtx = { number, latinName, arabicName, ayahsCount, revType, data: null };
+      tlRead.maxN = 0;
       applyQuranModeUI();
       const versesEl = document.getElementById('verses-container');
       const flowEl = document.getElementById('qa-flow');
@@ -1487,7 +1605,7 @@ const HC = (() => {
       const { number } = ctx; const { a, i } = ctx.data;
 
       document.getElementById('verses-container').innerHTML = a.map((ayah, idx) => `
-        <div class="bg-white rounded-2xl p-4 border border-amber-200/70 shadow-sm space-y-3">
+        <div data-n="${ayah.n}" class="bg-white rounded-2xl p-4 border border-amber-200/70 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <span class="w-7 h-7 rounded-full bg-emeraldClassic/10 text-emeraldClassic text-xs font-extrabold flex items-center justify-center">${ayah.n}</span>
             <span class="text-[10px] text-slate-400">QS. ${number}:${ayah.n}</span>
@@ -1497,7 +1615,7 @@ const HC = (() => {
         </div>`).join('');
 
       document.getElementById('qa-flow').innerHTML = a.map(ayah =>
-        `<span class="qa-ayah" data-juz="${ayah.j}">${cleanAyahText(ayah.t, number, ayah.n)}<span class="qa-no">${toArabicDigits(ayah.n)}</span></span> `
+        `<span class="qa-ayah" data-n="${ayah.n}" data-juz="${ayah.j}">${cleanAyahText(ayah.t, number, ayah.n)}<span class="qa-no">${toArabicDigits(ayah.n)}</span></span> `
       ).join('');
       document.getElementById('qa-arabic-name').textContent = ctx.arabicName;
       document.getElementById('qa-place').textContent = ctx.revType === 'Makkiyah' ? 'Mekah' : 'Madinah';
@@ -1506,6 +1624,7 @@ const HC = (() => {
       document.getElementById('qa-info-juz').textContent = `Juz ${a[0].j}`;
       applyArabSize();
       observeJuz();
+      tlObserveReading();
     }
 
     function observeJuz() {
@@ -1555,6 +1674,7 @@ const HC = (() => {
     }
 
     function closeSurahReader() {
+      tlOnReaderClose();
       document.getElementById('quran-reader-view').classList.add('hidden');
       document.getElementById('quran-list-view').classList.remove('hidden');
       document.getElementById('bottom-nav').classList.remove('hidden');
@@ -2119,7 +2239,7 @@ const HC = (() => {
     const AI_ENDPOINT = ''; // isi alamat Worker agar permanen untuk semua pengguna
     const AI_SYSTEM = 'Kamu adalah Ustadz AI di aplikasi Dhiyaul Umma. Jawab dalam bahasa Indonesia, ringkas dan santun. Berpegang pada Ahlussunnah wal Jamaah an-Nahdliyyah, fiqih mazhab Syafi\'i, rujukan kitab mu\'tabar dan keputusan Bahtsul Masail NU. Hanya jawab seputar agama Islam; tolak topik lain dengan sopan. Jangan mengarang dalil atau kutipan; bila tidak yakin, katakan. Untuk masalah berat sarankan bertanya kepada kyai atau ustadz. Akhiri jawaban hukum dengan "Wallahu a\'lam."';
     let aiHist = [], aiBusy = false;
-    try { aiHist = JSON.parse(lsGet('du_ai_hist') || '[]').slice(-20); } catch (e) {}
+    try { localStorage.removeItem('du_ai_hist'); } catch (e) {} // percakapan tidak disimpan: reset otomatis saat aplikasi ditutup
     const aiEsc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const aiFmt = t => aiEsc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[*-]\s+/gm, '• ').replace(/\n/g, '<br>');
     function aiRender() {
@@ -2152,7 +2272,7 @@ const HC = (() => {
       lsSet('du_ai_url', u); lsSet('du_ai_key', kEl.value.trim()); lsSet('du_ai_model', (document.getElementById('ai-model').value || '').trim().replace(/^models\//, ''));
       if (keepOpen !== true) document.getElementById('ai-settings').classList.add('hidden');
     }
-    function aiClearChat() { aiHist = []; lsSet('du_ai_hist', '[]'); aiRender(); }
+    function aiClearChat() { aiHist = []; aiRender(); }
     function aiAsk(q) { document.getElementById('ai-input').value = q; aiSend(); }
     async function aiFetch(url, opt, ms) {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 40000);
@@ -2207,7 +2327,7 @@ const HC = (() => {
       aiBusy = true;
       try {
       document.getElementById('ai-settings').classList.add('hidden');
-      inp.value = ''; aiHist.push({ role: 'user', text: q }); aiRender();
+      inp.value = ''; inp.style.height = 'auto'; aiHist.push({ role: 'user', text: q }); aiRender();
       const box = document.getElementById('ai-chat'); box.insertAdjacentHTML('beforeend', '<div id="ai-typing" class="text-xs text-slate-500 px-2">Ustadz AI sedang menulis...</div>');
       try {
         aiHist.push({ role: 'model', text: await aiCall(aiHist.slice(-10).map(m => ({ role: m.role, text: m.text }))) });
@@ -2216,11 +2336,347 @@ const HC = (() => {
         if (e.message === 'NOCONF') { document.getElementById('ai-settings').classList.remove('hidden'); aiHist.push({ role: 'user', text: q }, { role: 'model', text: 'Fitur AI belum disambungkan. Isi alamat server perantara atau kunci Gemini pada pengaturan di atas, lalu kirim ulang pertanyaan.' }); aiHist.splice(-2, 2); inp.value = q; }
         else { aiHist.push({ role: 'user', text: q }, { role: 'model', text: 'Maaf: ' + e.message }); }
       }
-      lsSet('du_ai_hist', JSON.stringify(aiHist.slice(-20)));
       } catch (err) { aiHist.push({ role: 'model', text: 'Maaf, terjadi galat: ' + (err && err.message || err) }); }
       finally { aiBusy = false; aiRender(); }
     }
     document.getElementById('ai-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend(); } });
+
+    // ---------------------------------------------------------
+    // TARGET TILAWAH (istiqomah): target harian, catatan, streak, utang, udzur, pengingat
+    // ---------------------------------------------------------
+    const SURAH_AYAHS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+    const SURAH_NAMES = ["Al-Fatihah","Al-Baqarah","Ali 'Imran","An-Nisa'","Al-Ma'idah","Al-An'am","Al-A'raf","Al-Anfal","At-Taubah","Yunus","Hud","Yusuf","Ar-Ra'd","Ibrahim","Al-Hijr","An-Nahl","Al-Isra'","Al-Kahf","Maryam","Ta-Ha","Al-Anbiya'","Al-Hajj","Al-Mu'minun","An-Nur","Al-Furqan","Asy-Syu'ara'","An-Naml","Al-Qasas","Al-'Ankabut","Ar-Rum","Luqman","As-Sajdah","Al-Ahzab","Saba'","Fatir","Yasin","As-Saffat","Sad","Az-Zumar","Ghafir","Fussilat","Asy-Syura","Az-Zukhruf","Ad-Dukhan","Al-Jasiyah","Al-Ahqaf","Muhammad","Al-Fath","Al-Hujurat","Qaf","Adz-Dzariyat","At-Tur","An-Najm","Al-Qamar","Ar-Rahman","Al-Waqi'ah","Al-Hadid","Al-Mujadilah","Al-Hasyr","Al-Mumtahanah","Ash-Shaff","Al-Jumu'ah","Al-Munafiqun","At-Taghabun","At-Talaq","At-Tahrim","Al-Mulk","Al-Qalam","Al-Haqqah","Al-Ma'arij","Nuh","Al-Jinn","Al-Muzzammil","Al-Muddassir","Al-Qiyamah","Al-Insan","Al-Mursalat","An-Naba'","An-Nazi'at","'Abasa","At-Takwir","Al-Infitar","Al-Mutaffifin","Al-Insyiqaq","Al-Buruj","At-Tariq","Al-A'la","Al-Ghasyiyah","Al-Fajr","Al-Balad","Asy-Syams","Al-Lail","Ad-Duha","Asy-Syarh","At-Tin","Al-'Alaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-'Adiyat","Al-Qari'ah","At-Takasur","Al-'Asr","Al-Humazah","Al-Fil","Quraisy","Al-Ma'un","Al-Kausar","Al-Kafirun","An-Nasr","Al-Masad","Al-Ikhlas","Al-Falaq","An-Nas"];
+    // halaman awal tiap surat (Mushaf Madinah, 604 hal). Dipakai sebagai perkiraan sampai daftar halaman tepat terunduh.
+    const SURAH_P0 = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+    const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+    const TL_TOTAL = 6236, TL_CUM = [];
+    (function () { let c = 0; SURAH_AYAHS.forEach((n, i) => { TL_CUM[i] = c; c += n; }); })();
+    const TL_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+    let TL_ANCH = null, TL_EXACT = false;
+
+    function tlBuildAnchors() {
+      const ai = [], ap = [];
+      let exact = null;
+      try { const raw = lsGet('du_pg'); if (raw) { const arr = raw.split(',').map(x => x.split(':').map(Number)); if (arr.length === 604) exact = arr; } } catch (e) {}
+      if (exact) {
+        exact.forEach(([sn, a], k) => { ai.push(TL_CUM[sn - 1] + a - 1); ap.push(k + 1); });
+        TL_EXACT = true;
+      } else {
+        TL_EXACT = false;
+        let sIdx = 0;
+        while (sIdx < 114) {
+          let e = sIdx; while (e + 1 < 114 && SURAH_P0[e + 1] === SURAH_P0[sIdx]) e++;
+          const pg = SURAH_P0[sIdx], nextPg = e + 1 < 114 ? SURAH_P0[e + 1] : 605;
+          let tot = 0; for (let k = sIdx; k <= e; k++) tot += SURAH_AYAHS[k];
+          let acc = 0;
+          for (let k = sIdx; k <= e; k++) { ai.push(TL_CUM[k]); ap.push(pg + (nextPg - pg) * Math.min(acc / tot, 0.999)); acc += SURAH_AYAHS[k]; }
+          sIdx = e + 1;
+        }
+        // tambah 30 titik awal juz (juz j mulai di halaman 20*(j-1)+2) agar perkiraan di surat panjang lebih dekat
+        const mp = new Map(); ai.forEach((x, k) => mp.set(x, ap[k]));
+        JUZ_START.forEach(([sn, an], j) => mp.set(TL_CUM[sn - 1] + an - 1, j === 0 ? 1 : 20 * j + 2));
+        const pts = [...mp.entries()].sort((x, y) => x[0] - y[0]); ai.length = 0; ap.length = 0;
+        pts.forEach(([x, pgv]) => { if (!ap.length || pgv >= ap[ap.length - 1]) { ai.push(x); ap.push(pgv); } });
+      }
+      ai.push(TL_TOTAL); ap.push(605);
+      TL_ANCH = { ai, ap };
+    }
+    // koordinat halaman kontinu (1..605) setelah i ayat selesai dibaca
+    function tlPc(i) {
+      if (i <= 0) return 1; if (i >= TL_TOTAL) return 605;
+      const { ai, ap } = TL_ANCH; let lo = 0, hi = ai.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ai[m] <= i) lo = m; else hi = m; }
+      return ap[lo] + (ap[hi] - ap[lo]) * (i - ai[lo]) / (ai[hi] - ai[lo]);
+    }
+    function tlIdxAtPage(p) { let lo = 0, hi = TL_TOTAL; while (lo < hi) { const m = (lo + hi) >> 1; if (tlPc(m) >= p) hi = m; else lo = m + 1; } return lo; }
+    function tlLocate(i) { i = Math.max(1, Math.min(TL_TOTAL, i)); let sn = 113; while (sn > 0 && TL_CUM[sn] >= i) sn--; return { s: sn + 1, a: i - TL_CUM[sn] }; }
+    const tlPageOf = i => Math.max(1, Math.min(604, Math.floor(tlPc(Math.max(0, i - 0.5)))));
+    const tlName = (sn, a) => `QS. ${SURAH_NAMES[sn - 1]} ayat ${a}`;
+    tlBuildAnchors();
+
+    const TL_DEF = { v: 1, target: 20, rem: true, cur: 0, days: {}, ud: {}, log: [], kh: 0, best: 0, start: '' };
+    let TL = Object.assign({}, TL_DEF);
+    try { const r = JSON.parse(lsGet('du_tl') || 'null'); if (r && typeof r === 'object') TL = Object.assign({}, TL_DEF, r); } catch (e) {}
+    const tlSave = () => lsSet('du_tl', JSON.stringify(TL));
+    const tlKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const tlAddDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const tlToday = () => tlKey(new Date());
+    const r1 = x => Math.round(x * 10) / 10;
+    const tlFmt = x => String(r1(x)).replace('.', ',');
+    const tlTodayPages = () => TL.days[tlToday()] || 0;
+
+    function tlStreak() {
+      let cur = 0, d = new Date(); const today = tlKey(d);
+      if (!TL.start) return { cur: 0, best: TL.best || 0 };
+      for (let n = 0; n < 1500; n++) {
+        const k = tlKey(d); if (k < TL.start) break;
+        if (TL.ud[k]) { d = tlAddDays(d, -1); continue; }
+        if ((TL.days[k] || 0) >= TL.target - 0.01) cur++; else if (k !== today) break;
+        d = tlAddDays(d, -1);
+      }
+      return { cur, best: Math.max(cur, TL.best || 0) };
+    }
+    function tlDebt() {
+      if (!TL.start) return 0; let bal = 0; const t = new Date();
+      for (let n = 14; n >= 1; n--) { const k = tlKey(tlAddDays(t, -n)); if (k < TL.start || TL.ud[k]) continue; bal = Math.max(0, bal + TL.target - (TL.days[k] || 0)); }
+      return bal;
+    }
+    function tlWeek() {
+      let sum = 0, ok = 0; const t = new Date();
+      for (let n = 0; n < 7; n++) { const k = tlKey(tlAddDays(t, -n)); sum += TL.days[k] || 0; if ((TL.days[k] || 0) >= TL.target - 0.01) ok++; }
+      return { sum, ok };
+    }
+    function tlPace() {
+      let sum = 0, cnt = 0; const t = new Date();
+      for (let n = 0; n < 14; n++) { const k = tlKey(tlAddDays(t, -n)); if (!TL.start || k < TL.start) break; if (TL.ud[k]) continue; sum += TL.days[k] || 0; cnt++; }
+      return cnt ? sum / cnt : 0;
+    }
+
+    function tlRecord(fromIdx, toIdx) {
+      const pages = tlPc(toIdx) - tlPc(fromIdx);
+      if (!(toIdx > fromIdx) || pages < 0.05) { showToast('Posisi akhir harus setelah posisi awal.'); return false; }
+      const k = tlToday(); if (!TL.start) TL.start = k;
+      const p = Math.round(pages * 100) / 100;
+      TL.days[k] = Math.round(((TL.days[k] || 0) + p) * 100) / 100;
+      const entry = { id: Date.now(), d: k, f: fromIdx, e: toIdx, p, pc: TL.cur, kh: 0 };
+      TL.cur = toIdx;
+      if (toIdx >= TL_TOTAL) { TL.kh++; TL.cur = 0; entry.kh = 1; }
+      TL.log.push(entry); if (TL.log.length > 40) TL.log.shift();
+      const st = tlStreak(); if (st.cur > (TL.best || 0)) TL.best = st.cur;
+      tlAfterChange();
+      showToast(entry.kh ? 'Alhamdulillah, khatam! Semoga diterima dan istiqomah.' : `Tercatat +${tlFmt(p)} halaman. Barakallah.`);
+      return true;
+    }
+    function tlUndoLast() {
+      const e = TL.log.pop(); if (!e) return;
+      TL.days[e.d] = Math.max(0, Math.round(((TL.days[e.d] || 0) - e.p) * 100) / 100);
+      TL.cur = e.pc; if (e.kh) TL.kh = Math.max(0, TL.kh - 1);
+      tlAfterChange(); showToast('Catatan terakhir dibatalkan.');
+    }
+    function tlAfterChange() { tlSave(); renderTilawah(); renderTilawahHome(); resyncNotificationsSoon(); }
+
+    // ----- tampilan -----
+    function tlCheckpoints() { return TL_LABELS.map((n, k) => ({ n, cum: r1(TL.target * (k + 1) / 5) })); }
+    function renderTilawahHome() {
+      const done = tlTodayPages(), pct = Math.min(100, done / TL.target * 100), st = tlStreak();
+      const bar = document.getElementById('tlh-bar'); if (!bar) return;
+      bar.style.width = pct + '%';
+      document.getElementById('tlh-sub').textContent = TL.ud[tlToday()] ? 'Mode udzur hari ini. Target dijeda.' : (done >= TL.target - 0.01 ? `Target hari ini tercapai (${tlFmt(done)} halaman). Alhamdulillah.` : `${tlFmt(done)} dari ${tlFmt(TL.target)} halaman hari ini`);
+      document.getElementById('tlh-streak').textContent = st.cur ? `${st.cur} hari berturut` : '';
+      const q = document.getElementById('tlq-sub'); if (q) q.textContent = `${tlFmt(done)}/${tlFmt(TL.target)} hal`;
+    }
+    function renderTilawah() {
+      if (!document.getElementById('tl-ring')) return;
+      const done = tlTodayPages(), T = TL.target, left = Math.max(0, T - done), udToday = !!TL.ud[tlToday()];
+      document.getElementById('tl-ring').style.strokeDashoffset = String(326.7 * (1 - Math.min(1, done / T)));
+      document.getElementById('tl-ring-main').textContent = tlFmt(done);
+      document.getElementById('tl-ring-sub').textContent = `dari ${tlFmt(T)} halaman`;
+      const cps = tlCheckpoints(); const next = cps.find(c => done < c.cum - 0.01);
+      document.getElementById('tl-headline').textContent = udToday ? 'Mode udzur: target hari ini dijeda' : (left <= 0.01 ? 'Target hari ini tercapai. Alhamdulillah!' : `Tersisa ${tlFmt(left)} halaman hari ini`);
+      document.getElementById('tl-next').textContent = udToday ? 'Rantai istiqomah Anda tetap terjaga.' : (next ? `Sampai ${next.n}: ${tlFmt(next.cum)} halaman (${tlFmt(T / 5)} per sholat).` : 'Semua target sholat hari ini sudah terpenuhi.');
+      document.getElementById('tl-checks').innerHTML = cps.map(c => {
+        const ok = done >= c.cum - 0.01;
+        return `<div class="rounded-xl py-2 text-center ${ok ? 'bg-goldBright text-emeraldDeep' : 'bg-white/10 text-emerald-100'}"><p class="text-[10px] font-bold">${c.n}</p><p class="text-[11px] font-extrabold">${tlFmt(c.cum)}</p></div>`;
+      }).join('');
+
+      const nextIdx = Math.min(TL_TOTAL, TL.cur + 1), loc = tlLocate(nextIdx);
+      document.getElementById('tl-pos').textContent = TL.cur ? `${tlName(tlLocate(TL.cur).s, tlLocate(TL.cur).a)} (hal. ${tlPageOf(TL.cur)})` : 'Belum diatur. Mulai dari QS. Al-Fatihah atau atur posisi Anda.';
+      document.getElementById('tl-acc').textContent = (TL_EXACT ? 'Halaman: tepat sesuai Mushaf Madinah (604 halaman).' : 'Halaman: perkiraan (selisih sekitar 1 halaman). Hubungkan internet sekali agar daftar halaman tepat terunduh.') + ' Satu lembar = 2 halaman; satu juz = 20 halaman.';
+
+      const st = tlStreak(), wk = tlWeek(), debt = tlDebt();
+      const card = (icon, label, big, sub, cls) => `<div class="bg-white rounded-2xl p-3.5 border border-emerald-900/10 shadow-sm"><div class="flex items-center gap-1.5 text-[11px] font-bold ${cls || 'text-slate-500'}"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</div><p class="text-xl font-extrabold text-emeraldDeep mt-1">${big}</p><p class="text-[11px] text-slate-500">${sub}</p></div>`;
+      document.getElementById('tl-stats').innerHTML =
+        card('flame', 'Rantai istiqomah', `${st.cur} hari`, `Terbaik ${st.best} hari`, 'text-amber-600') +
+        card('book-open', 'Khatam', `${TL.kh}x`, `Putaran ke-${TL.kh + 1} berjalan`) +
+        card('check', 'Pekan ini', `${tlFmt(wk.sum)} hal`, `${wk.ok} dari 7 hari tercapai`) +
+        card('clock', 'Utang bacaan', debt > 0.05 ? `${tlFmt(debt)} hal` : 'Lunas', debt > 0.05 ? `Cicil +${tlFmt(Math.min(debt, T / 2))} hari ini` : 'Tidak ada tunggakan', debt > 0.05 ? 'text-red-600' : 'text-emerald-700');
+
+      const t = new Date(), names = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      let wkHtml = '';
+      for (let n = 6; n >= 0; n--) {
+        const d = tlAddDays(t, -n), k = tlKey(d), pg = TL.days[k] || 0, ud = !!TL.ud[k], h = ud ? 12 : Math.max(4, Math.min(100, pg / T * 100));
+        const col = ud ? 'bg-slate-300' : (pg >= T - 0.01 ? 'bg-emeraldClassic' : (pg > 0 ? 'bg-amber-400' : 'bg-slate-200'));
+        wkHtml += `<div class="flex-1 flex flex-col items-center justify-end h-full gap-1"><span class="text-[9px] text-slate-500">${ud ? 'udzur' : (pg ? tlFmt(pg) : '')}</span><div class="w-full rounded-t-lg ${col} ${n === 0 ? 'ring-2 ring-goldAccent' : ''}" style="height:${h * 0.62}%"></div><span class="text-[10px] font-bold ${n === 0 ? 'text-emeraldDeep' : 'text-slate-400'}">${names[d.getDay()]}</span></div>`;
+      }
+      document.getElementById('tl-week').innerHTML = wkHtml;
+
+      // perkiraan khatam
+      const remain = Math.max(0, 605 - tlPc(TL.cur)), pace = tlPace(), eff = pace >= 0.5 ? pace : T, days = Math.ceil(remain / eff);
+      const eta = tlAddDays(new Date(), days);
+      document.getElementById('tl-eta').innerHTML = `<p class="text-xs font-extrabold text-emeraldDeep">Perkiraan khatam</p>
+        <p class="text-sm font-bold text-emeraldClassic mt-1">${eta.getDate()} ${HC.GMONTHS[eta.getMonth()]} ${eta.getFullYear()} <span class="text-[11px] font-medium text-slate-500">(sekitar ${days} hari lagi)</span></p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Dengan ${pace >= 0.5 ? 'laju Anda ' + tlFmt(pace) : 'target ' + tlFmt(T)} halaman per hari. Sisa ${tlFmt(remain)} halaman.</p>
+        <div class="mt-3 pt-3 border-t border-slate-100"><p class="text-[11px] font-bold text-slate-600">Ingin khatam sebelum tanggal tertentu?</p>
+        <div class="flex items-center gap-2 mt-1.5"><input id="tl-goal" type="date" oninput="tlGoalCalc()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs"><button onclick="tlGoalApply()" class="text-[11px] font-extrabold text-emeraldClassic px-3 py-2 rounded-xl bg-emeraldLight">Pakai</button></div>
+        <p id="tl-goal-out" class="text-[11px] text-slate-500 mt-1.5"></p></div>`;
+
+      // pengaturan
+      const presets = [[4, '4 (2 lembar)'], [10, '10'], [20, '20 (1 juz)'], [40, '40 (2 juz)']];
+      document.getElementById('tl-settings').innerHTML = `<p class="text-xs font-extrabold text-emeraldDeep mb-2">Pengaturan</p>
+        <p class="text-[11px] font-semibold text-slate-600">Target harian (halaman)</p>
+        <div class="flex flex-wrap gap-1.5 mt-1.5">${presets.map(([v, l]) => `<button onclick="tlSetTarget(${v})" class="text-[11px] font-bold px-3 py-1.5 rounded-full border ${TL.target === v ? 'bg-emeraldClassic text-white border-emeraldClassic' : 'bg-white text-slate-600 border-slate-200'}">${l}</button>`).join('')}
+          <span class="flex items-center gap-1"><input id="tl-custom" type="number" inputmode="decimal" min="1" max="200" placeholder="lainnya" class="w-20 border border-slate-200 rounded-full px-3 py-1.5 text-[11px]"><button onclick="tlSetTarget(+document.getElementById('tl-custom').value)" class="text-[11px] font-extrabold text-emeraldClassic">Atur</button></span></div>
+        <div class="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-100"><div class="min-w-0"><p class="text-[11px] font-semibold text-slate-600">Pengingat setelah tiap sholat</p><p class="text-[10px] text-slate-400 leading-relaxed">Memakai izin notifikasi yang sama dengan adzan. Berhenti otomatis saat target hari itu tercapai.</p></div>
+          <button onclick="tlToggleRem()" class="shrink-0 w-12 h-7 rounded-full transition ${TL.rem ? 'bg-emeraldClassic' : 'bg-slate-300'} relative"><span class="absolute top-0.5 ${TL.rem ? 'right-0.5' : 'left-0.5'} w-6 h-6 rounded-full bg-white shadow"></span></button></div>
+        <div class="mt-4 pt-3 border-t border-slate-100"><p class="text-[11px] font-semibold text-slate-600">Mode udzur (haid, sakit, safar)</p><p class="text-[10px] text-slate-400">Target dijeda dan rantai istiqomah tidak terputus.</p>
+          <div class="flex flex-wrap gap-1.5 mt-1.5">${udToday ? `<button onclick="tlUdzur(0)" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">Akhiri udzur</button>` : [[1, 'Hari ini'], [3, '3 hari'], [7, '7 hari']].map(([v, l]) => `<button onclick="tlUdzur(${v})" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600">${l}</button>`).join('')}</div></div>`;
+
+      // riwayat
+      const log = TL.log.slice(-8).reverse();
+      document.getElementById('tl-log').innerHTML = log.length ? log.map((e, i) => {
+        const a = tlLocate(e.f + 1), b = tlLocate(e.e);
+        return `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-bold text-slate-800">${e.d.slice(8)}/${e.d.slice(5, 7)} • +${tlFmt(e.p)} halaman${e.kh ? ' • khatam' : ''}</p><p class="text-[11px] text-slate-500">${SURAH_NAMES[a.s - 1]}:${a.a} sampai ${SURAH_NAMES[b.s - 1]}:${b.a}</p></div>${i === 0 ? `<button onclick="tlUndoLast()" class="shrink-0 text-[11px] font-extrabold text-red-600">Batalkan</button>` : ''}</div>`;
+      }).join('') : '<p class="text-slate-400">Belum ada catatan. Tekan "Catat Bacaan" setelah membaca.</p>';
+      lucide.createIcons();
+    }
+
+    function tlSetTarget(v) { v = Math.round(v * 2) / 2; if (!(v >= 1 && v <= 200)) { showToast('Masukkan target 1 sampai 200 halaman.'); return; } TL.target = v; tlAfterChange(); showToast(`Target harian: ${tlFmt(v)} halaman.`); }
+    async function tlToggleRem() {
+      TL.rem = !TL.rem; tlSave(); renderTilawah();
+      if (TL.rem && lsGet('du_notif') !== '1') await enablePrayerNotifications(); else resyncNotificationsSoon();
+    }
+    function tlUdzur(n) {
+      const t = new Date();
+      if (n === 0) { for (let i = 0; i < 400; i++) delete TL.ud[tlKey(tlAddDays(t, i))]; }
+      else { if (!TL.start) TL.start = tlToday(); for (let i = 0; i < n; i++) TL.ud[tlKey(tlAddDays(t, i))] = 1; }
+      tlAfterChange(); showToast(n ? `Mode udzur aktif ${n} hari. Semoga lekas pulih.` : 'Udzur diakhiri. Selamat melanjutkan.');
+    }
+    function tlGoalCalc() {
+      const v = document.getElementById('tl-goal').value, out = document.getElementById('tl-goal-out'); if (!v) { out.textContent = ''; return null; }
+      const days = Math.round((new Date(v + 'T00:00:00') - new Date(tlToday() + 'T00:00:00')) / 86400000);
+      if (days < 1) { out.textContent = 'Pilih tanggal setelah hari ini.'; return null; }
+      const need = Math.ceil((Math.max(0, 605 - tlPc(TL.cur)) / days) * 10) / 10;
+      out.textContent = `Butuh sekitar ${tlFmt(need)} halaman per hari selama ${days} hari.`; return need;
+    }
+    function tlGoalApply() { const n = tlGoalCalc(); if (n) tlSetTarget(Math.ceil(n * 2) / 2); }
+    function tlContinueReading() {
+      const loc = tlLocate(Math.min(TL_TOTAL, TL.cur + 1)), s = (state.allSurahs || []).find(x => x.number === loc.s);
+      switchTab('quran');
+      openSurah(loc.s, s ? s.englishName : SURAH_NAMES[loc.s - 1], s ? s.name : '', SURAH_AYAHS[loc.s - 1], s ? (s.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyah') : 'Makkiyah');
+      showToast(`Lanjutkan dari ${tlName(loc.s, loc.a)}.`);
+    }
+    async function tlLoadPageTable() {
+      if (lsGet('du_pg') || !navigator.onLine) return;
+      try {
+        const r = await fetch('https://api.alquran.cloud/v1/meta'), j = await r.json();
+        const refs = j && j.data && j.data.pages && j.data.pages.references;
+        if (!Array.isArray(refs) || refs.length !== 604) throw new Error('format');
+        let prev = -1;
+        for (const x of refs) { if (!(x.surah >= 1 && x.surah <= 114) || !(x.ayah >= 1 && x.ayah <= SURAH_AYAHS[x.surah - 1])) throw new Error('nilai'); const i = TL_CUM[x.surah - 1] + x.ayah - 1; if (!(i > prev)) throw new Error('urutan'); prev = i; }
+        if (refs[0].surah !== 1 || refs[0].ayah !== 1) throw new Error('awal');
+        lsSet('du_pg', refs.map(x => x.surah + ':' + x.ayah).join(','));
+        tlBuildAnchors(); renderTilawah(); renderTilawahHome();
+      } catch (e) { console.warn('daftar halaman:', e.message || e); }
+    }
+
+    // ----- modal catat bacaan -----
+    const tlm = { mode: 'ayat', pos: false, custom: false };
+    function tlFillSelects() {
+      const opts = SURAH_NAMES.map((n, i) => `<option value="${i + 1}">${i + 1}. ${n}</option>`).join('');
+      ['tlm-s', 'tlm-fs'].forEach(id => { const el = document.getElementById(id); if (!el.options.length) el.innerHTML = opts; });
+    }
+    function tlOpenModal(kind) {
+      tlFillSelects(); tlm.pos = kind === 'pos'; tlm.custom = false;
+      document.getElementById('tlm-title').textContent = tlm.pos ? 'Atur Posisi Bacaan' : 'Catat Bacaan';
+      document.getElementById('tlm-l-s').textContent = tlm.pos ? 'Posisi terakhir: surah' : 'Sampai surah';
+      document.getElementById('tlm-l-a').textContent = tlm.pos ? 'Ayat terakhir yang sudah dibaca' : 'Ayat terakhir yang dibaca';
+      document.getElementById('tlm-tabs').classList.toggle('hidden', tlm.pos);
+      document.getElementById('tlm-fromrow').classList.toggle('hidden', tlm.pos);
+      document.getElementById('tlm-from').classList.add('hidden');
+      const loc = tlLocate(Math.max(1, TL.cur || 1));
+      document.getElementById('tlm-s').value = String(loc.s); document.getElementById('tlm-a').value = ''; document.getElementById('tlm-p').value = '';
+      document.getElementById('tlm-fs').value = String(tlLocate(Math.min(TL_TOTAL, TL.cur + 1)).s); document.getElementById('tlm-fa').value = String(tlLocate(Math.min(TL_TOTAL, TL.cur + 1)).a);
+      tlmMode('ayat'); document.getElementById('tl-modal').classList.remove('hidden');
+    }
+    function tlCloseModal() { document.getElementById('tl-modal').classList.add('hidden'); }
+    function tlmMode(m) {
+      tlm.mode = m;
+      document.getElementById('tlm-ayat').classList.toggle('hidden', m !== 'ayat'); document.getElementById('tlm-hal').classList.toggle('hidden', m !== 'hal');
+      [['tlm-t-ayat', m === 'ayat'], ['tlm-t-hal', m === 'hal']].forEach(([id, on]) => { const b = document.getElementById(id); b.classList.toggle('bg-emeraldClassic', on); b.classList.toggle('text-white', on); b.classList.toggle('text-slate-500', !on); });
+      tlmUpdate();
+    }
+    function tlmToggleFrom() { tlm.custom = !tlm.custom; document.getElementById('tlm-from').classList.toggle('hidden', !tlm.custom); tlmUpdate(); }
+    function tlmCompute() {
+      let from;
+      if (tlm.custom) { const fs = +document.getElementById('tlm-fs').value, fa = +document.getElementById('tlm-fa').value; if (!fs || !fa) return null; from = TL_CUM[fs - 1] + Math.min(Math.max(fa, 1), SURAH_AYAHS[fs - 1]) - 1; } else from = TL.cur;
+      let to;
+      if (tlm.mode === 'ayat') { const sn = +document.getElementById('tlm-s').value, a = +document.getElementById('tlm-a').value; if (!sn || !a) return null; to = TL_CUM[sn - 1] + Math.min(Math.max(Math.round(a), 1), SURAH_AYAHS[sn - 1]); }
+      else { const p = Math.round(+document.getElementById('tlm-p').value); if (!(p >= 1 && p <= 604)) return null; to = p >= 604 ? TL_TOTAL : tlIdxAtPage(p + 1); }
+      return { from, to };
+    }
+    function tlmUpdate() {
+      const pv = document.getElementById('tlm-preview'), ft = document.getElementById('tlm-fromtxt'), c = tlmCompute();
+      const startLoc = tlm.custom ? null : tlLocate(Math.min(TL_TOTAL, TL.cur + 1));
+      ft.textContent = tlm.custom ? 'Mulai dari posisi yang Anda pilih di bawah.' : `Mulai dari: ${tlName(startLoc.s, startLoc.a)} (posisi terakhir Anda).`;
+      pv.className = 'mt-3 text-xs font-semibold rounded-xl px-3 py-2 ' + 'bg-emeraldLight text-emeraldDeep';
+      if (!c) { pv.textContent = 'Isi data bacaan Anda.'; return; }
+      if (tlm.pos) { const l = tlLocate(c.to); pv.textContent = `Posisi akan diatur ke ${tlName(l.s, l.a)} (hal. ${tlPageOf(c.to)}).`; return; }
+      if (c.to <= c.from) { pv.className = 'mt-3 text-xs font-semibold rounded-xl px-3 py-2 bg-red-50 text-red-700'; pv.textContent = 'Posisi akhir harus setelah posisi awal. Tekan "ubah" bila Anda mulai dari tempat lain.'; return; }
+      const a = tlLocate(c.from + 1), b = tlLocate(c.to);
+      pv.textContent = `Sekitar ${tlFmt(tlPc(c.to) - tlPc(c.from))} halaman: ${SURAH_NAMES[a.s - 1]}:${a.a} sampai ${SURAH_NAMES[b.s - 1]}:${b.a}.`;
+    }
+    function tlmSave() {
+      const c = tlmCompute(); if (!c) { showToast('Lengkapi data bacaan dulu.'); return; }
+      if (tlm.pos) { TL.cur = c.to >= TL_TOTAL ? 0 : c.to; if (!TL.start) TL.start = tlToday(); tlAfterChange(); tlCloseModal(); showToast('Posisi bacaan diperbarui.'); return; }
+      if (tlRecord(c.from, c.to)) tlCloseModal();
+    }
+
+    // ----- pelacakan otomatis dari pembaca -----
+    const tlRead = { maxN: 0 }; let tlObs = null, tlPrompt = null;
+    function tlObserveReading() {
+      if (tlObs) tlObs.disconnect();
+      if (!('IntersectionObserver' in window)) return;
+      tlObs = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) { const n = +en.target.dataset.n; if (n > tlRead.maxN) tlRead.maxN = n; } }); }, { root: document.getElementById('main-content') });
+      document.querySelectorAll('#qa-flow .qa-ayah, #verses-container > div[data-n]').forEach(el => tlObs.observe(el));
+    }
+    function tlPromptCompute(n) {
+      const sn = tlPrompt.s, len = SURAH_AYAHS[sn - 1], a = Math.min(Math.max(Math.round(n) || 1, 1), len), to = TL_CUM[sn - 1] + a;
+      const from = (TL.cur > TL_CUM[sn - 1] && TL.cur < to) ? TL.cur : TL_CUM[sn - 1];
+      return { from, to, a };
+    }
+    function tlOnReaderClose() {
+      const ctx = state.surahCtx; if (!ctx || !ctx.data || !tlRead.maxN) return;
+      tlPrompt = { s: ctx.number }; const c = tlPromptCompute(tlRead.maxN); tlRead.maxN = 0;
+      if (tlPc(c.to) - tlPc(c.from) < 0.15) { tlPrompt = null; return; }
+      tlPrompt.n = c.a;
+      document.getElementById('tlp-text').textContent = `Anda membaca QS. ${SURAH_NAMES[ctx.number - 1]}. Catat sebagai bacaan hari ini?`;
+      document.getElementById('tlp-a').value = c.a; tlpUpdate();
+      document.getElementById('tlp-modal').classList.remove('hidden');
+    }
+    function tlpUpdate() { if (!tlPrompt) return; const c = tlPromptCompute(+document.getElementById('tlp-a').value); document.getElementById('tlp-pages').textContent = `Sekitar ${tlFmt(tlPc(c.to) - tlPc(c.from))} halaman (ayat ${tlLocate(c.from + 1).a} sampai ${c.a}).`; }
+    function tlpClose() { document.getElementById('tlp-modal').classList.add('hidden'); tlPrompt = null; }
+    function tlpSave() { if (!tlPrompt) return; const c = tlPromptCompute(+document.getElementById('tlp-a').value); tlpClose(); tlRecord(c.from, c.to); }
+
+    // ----- pengingat (dijadwalkan bersama notifikasi sholat) -----
+    function tlReminders(city, now) {
+      if (!TL.rem) return [];
+      const out = [], T = TL.target;
+      for (let d = 0; d < 7; d++) {
+        const day = new Date(); day.setDate(day.getDate() + d); const key = tlKey(day);
+        if (TL.ud[key]) continue;
+        const sch = calculateOfflinePrayerTimes(day, city.lat, city.lng, city.tz), done = d === 0 ? (TL.days[key] || 0) : 0;
+        if (d === 0 && done >= T - 0.01) continue;
+        TL_LABELS.forEach((nm, k) => {
+          const cum = r1(T * (k + 1) / 5);
+          if (d === 0 && done >= cum - 0.01) return;
+          const [h, m] = sch[nm].split(':').map(Number);
+          const at = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), h, m) - city.tz * 3600000 + 25 * 60000;
+          if (at <= now + 5000) return;
+          let title, body;
+          if (nm === 'Isya') {
+            title = 'Penutup hari: sudahkah tilawah?';
+            body = d === 0 ? `Tersisa ${tlFmt(Math.max(0, T - done))} halaman dari target ${tlFmt(T)}. Istiqomah itu sedikit demi sedikit; selesaikan sebelum tidur, lalu catat di aplikasi.` : `Pastikan target ${tlFmt(T)} halaman hari ini terpenuhi. Istiqomah menjaga rantai Anda.`;
+          } else {
+            title = `Setelah ${nm}: waktunya tilawah`;
+            body = d === 0 ? `Target sampai ${nm}: ${tlFmt(cum)} halaman. Catatan terakhir Anda ${tlFmt(done)}. Sudah membaca? Catat bacaan Anda.` : `Target sampai ${nm}: ${tlFmt(cum)} halaman (${tlFmt(T / 5)} halaman tiap sholat).`;
+          }
+          out.push({ id: 3000 + d * 10 + k, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: 'ic_stat_sujud', iconColor: '#047857', channelId: 'tilawah' });
+        });
+      }
+      return out;
+    }
+    renderTilawahHome();
+    setTimeout(tlLoadPageTable, 4000);
 
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -2239,7 +2695,7 @@ const HC = (() => {
         btn.classList.remove('text-emeraldClassic', 'font-bold');
         btn.classList.add('text-slate-400', 'font-medium');
       });
-      const activeNav = document.getElementById(`nav-${tabName}`);
+      const activeNav = document.getElementById(`nav-${tabName === 'tilawah' ? 'quran' : tabName}`);
       if (activeNav) {
         activeNav.classList.remove('text-slate-400', 'font-medium');
         activeNav.classList.add('text-emeraldClassic', 'font-bold');
@@ -2252,6 +2708,7 @@ const HC = (() => {
       if (tabName === 'qibla') { updateQiblaUI(); startCompass(false); } else { stopCompass(); }
       if (tabName === 'kalender') renderCalendar();
       if (tabName === 'ai') aiRender();
+      if (tabName === 'tilawah') { renderTilawah(); tlLoadPageTable(); }
 
       lucide.createIcons();
     }
