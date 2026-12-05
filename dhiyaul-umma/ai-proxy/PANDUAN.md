@@ -1,4 +1,4 @@
-# Memasang Ustadz AI (gratis)
+# Memasang KiAi (gratis)
 
 1. Buat kunci gratis di https://aistudio.google.com/apikey (login akun Google, klik "Create API key").
 2. Buka https://dash.cloudflare.com, daftar gratis, lalu **Workers & Pages > Create > Create Worker**, beri nama `dhiyaul-umma-ai`, klik **Deploy**.

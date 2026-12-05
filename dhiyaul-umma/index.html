@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-build" content="21" />
+  <meta name="app-build" content="22" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <meta name="theme-color" content="#022C22" />
@@ -337,7 +337,7 @@
         <div class="px-5 -mt-4 space-y-5">
           <button onclick="switchTab('ai')" class="w-full text-left rounded-2xl p-4 islamic-pattern text-white shadow-md flex items-center gap-3 active:scale-[0.99] transition">
             <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="message-circle-question" class="w-6 h-6 text-goldBright"></i></div>
-            <div class="min-w-0"><p class="text-sm font-extrabold">Tanya Ustadz AI</p><p class="text-[11px] text-emerald-100/85">Tanya jawab seputar agama, bercorak Aswaja an-Nahdliyyah</p></div>
+            <div class="min-w-0"><p class="text-sm font-extrabold">Tanya KiAi</p><p class="text-[11px] text-emerald-100/85">Tanya jawab seputar agama, bercorak Aswaja an-Nahdliyyah</p></div>
             <i data-lucide="chevron-right" class="w-5 h-5 ml-auto text-goldBright"></i>
           </button>
 
@@ -382,7 +382,7 @@
             </button>
           </div>
 
-          <p class="text-center text-[10px] font-bold text-emerald-700/70 -mb-1">Versi 2.1 • build 21 • Target Tilawah</p>
+          <p class="text-center text-[10px] font-bold text-emerald-700/70 -mb-1">Versi 2.1 • build 22 • Target Tilawah</p>
 
           <!-- Prayer Times List -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/10">
@@ -755,7 +755,7 @@
       <section id="tab-ai" class="tab-panel hidden">
         <div class="islamic-pattern text-white pt-6 pb-5 px-5 rounded-b-[2rem] shadow-md flex items-start justify-between">
           <div><span class="text-[10px] uppercase tracking-widest text-goldBright font-bold">Seputar agama • Aswaja an-Nahdliyyah</span>
-          <h2 class="text-xl font-extrabold mt-0.5">Tanya Ustadz AI</h2></div>
+          <h2 class="text-xl font-extrabold mt-0.5">Tanya KiAi</h2></div>
           <button onclick="aiToggleSettings()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="settings" class="w-5 h-5"></i></button>
         </div>
         <div class="p-4 pb-28 space-y-3">
@@ -2237,7 +2237,7 @@ const HC = (() => {
     // USTADZ AI (Gemini via server perantara gratis)
     // ---------------------------------------------------------
     const AI_ENDPOINT = ''; // isi alamat Worker agar permanen untuk semua pengguna
-    const AI_SYSTEM = 'Kamu adalah Ustadz AI di aplikasi Dhiyaul Umma. Jawab dalam bahasa Indonesia, ringkas dan santun. Berpegang pada Ahlussunnah wal Jamaah an-Nahdliyyah, fiqih mazhab Syafi\'i, rujukan kitab mu\'tabar dan keputusan Bahtsul Masail NU. Hanya jawab seputar agama Islam; tolak topik lain dengan sopan. Jangan mengarang dalil atau kutipan; bila tidak yakin, katakan. Untuk masalah berat sarankan bertanya kepada kyai atau ustadz. Akhiri jawaban hukum dengan "Wallahu a\'lam."';
+    const AI_SYSTEM = 'Kamu adalah KiAi (asisten tanya jawab agama) di aplikasi Dhiyaul Umma. Jawab dalam bahasa Indonesia, ringkas dan santun. Berpegang pada Ahlussunnah wal Jamaah an-Nahdliyyah, fiqih mazhab Syafi\'i, rujukan kitab mu\'tabar dan keputusan Bahtsul Masail NU. Hanya jawab seputar agama Islam; tolak topik lain dengan sopan. Jangan mengarang dalil atau kutipan; bila tidak yakin, katakan. Untuk masalah berat sarankan bertanya kepada kyai atau ustadz. Akhiri jawaban hukum dengan "Wallahu a\'lam."';
     let aiHist = [], aiBusy = false;
     try { localStorage.removeItem('du_ai_hist'); } catch (e) {} // percakapan tidak disimpan: reset otomatis saat aplikasi ditutup
     const aiEsc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2328,7 +2328,7 @@ const HC = (() => {
       try {
       document.getElementById('ai-settings').classList.add('hidden');
       inp.value = ''; inp.style.height = 'auto'; aiHist.push({ role: 'user', text: q }); aiRender();
-      const box = document.getElementById('ai-chat'); box.insertAdjacentHTML('beforeend', '<div id="ai-typing" class="text-xs text-slate-500 px-2">Ustadz AI sedang menulis...</div>');
+      const box = document.getElementById('ai-chat'); box.insertAdjacentHTML('beforeend', '<div id="ai-typing" class="text-xs text-slate-500 px-2">KiAi sedang menulis...</div>');
       try {
         aiHist.push({ role: 'model', text: await aiCall(aiHist.slice(-10).map(m => ({ role: m.role, text: m.text }))) });
       } catch (e) {
